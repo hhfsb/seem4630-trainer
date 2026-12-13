@@ -166,7 +166,7 @@ window.COURSES.push({
           <div class="pf-step"><span class="pf-n">1</span><div>
             <div class="pf-t">What independence would predict for cell A</div>
             <span class="tex" data-tex="E_A=N\cdot\dfrac{A+B}{N}\cdot\dfrac{A+C}{N}=\dfrac{(A+B)(A+C)}{N}"></span>
-            <div class="pf-why"><b>Why:</b> if the feature and the class were unrelated, the chance of landing in this cell is the row share times the column share. Multiply by N cells. That is what "expected" means — no table needed.</div></div></div>
+            <div class="pf-why"><b>Why:</b> the two fractions are <i>probabilities</i>. (A+B)/N is the share of rows with the feature; (A+C)/N is the share that are class +. If the two are unrelated, the chance of being both is their product — like two independent coin flips. That product is a probability per case, so the N in front turns it back into a count of cases.</div><div class="pf-why" style="margin-top:3px"><b>With numbers</b> (N=100, A+B=40, A+C=50): 40% of rows have the feature and 50% are class +, so 0.40 × 0.50 = <b>20%</b> of rows should sit in cell A, i.e. 0.20 × 100 = <b>20 cases</b>. The table actually shows A = 30, so ten more than chance — that surplus is the association χ² measures.</div><div class="pf-why" style="margin-top:3px"><b>Another way to feel it:</b> shuffle the class labels across the 100 rows, destroying any real relationship. Cell A would then hold 40% of the 50 class + cases = 20 on average. That is the "expected" table — what you would see in a world where the feature tells you nothing.</div></div></div>
 
           <div class="pf-step"><span class="pf-n">2</span><div>
             <div class="pf-t">The quantity we must evaluate</div>
