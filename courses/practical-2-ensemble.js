@@ -267,6 +267,37 @@ window.COURSES.push({
       why: "α = ½ ln((1−ε)/ε) = ½ ln(0.8/0.2) = ½ ln 4 = ½ × 1.386 = 0.693. Option 2 forgets the ½, option 3 halves it twice, option 4 is ½ × 0.2/0.8."
     },
         {
+      title: "2024 Q2: the pseudo-code they actually asked for",
+      body: String.raw`<p><b>What the exam gave</b> (AdaBoost, labels Y/N, d tuples): initialise weights to 1/d; for i = 1 to k, resample Dᵢ, train Mᵢ, compute <span class="tex" data-tex="error(M_i)=\sum_j w_j\,err(X_j)"></span>, abort if error &gt; 0.5, and for each correctly classified tuple multiply its weight by <span class="tex" data-tex="\dfrac{error(M_i)}{1-error(M_i)}"></span>, then normalise.</p>
+        <p><b>What it asked for</b> — and this is the whole question — was <i>only the classification phase</i>: after training, how do you use the ensemble to classify a new tuple X? Not the training loop, not the derivation.</p>
+        <p><b>The answer</b> (given in the panel, same abstraction level as the paper): loop over the k models, give each a vote weighted by how accurate it was, add votes per class, return the class with the most votes.</p>
+        <p><b>The trap.</b> The paper's training phase never computes α, and its update factor is <span class="tex" data-tex="\varepsilon/(1-\varepsilon)"></span> — the <i>inverse</i> of the usual <span class="tex" data-tex="e^{-\alpha}"></span>. For voting you need <span class="tex" data-tex="\log\dfrac{1-\varepsilon}{\varepsilon}"></span> (that is 2α), <b>not</b> the update factor. Writing ε/(1−ε) as the vote weight is the mark-losing slip.</p>`,
+      draw: function () {
+        return "<pre style='margin:0;font-family:Consolas,monospace;font-size:10.5px;line-height:1.65;background:#0b1b33;color:#d7e3f4;padding:12px;border-radius:8px;overflow-x:auto'>" +
+          "<b style='color:#7ee0c0'>// Classification phase — classify a tuple X</b>\n" +
+          "vote = {}                                  <span style='color:#8fa6c4'>// running total per class</span>\n" +
+          "For i = 1 to k do\n" +
+          "    w<sub>i</sub> = log( (1 - error(M<sub>i</sub>)) / error(M<sub>i</sub>) )   <span style='color:#8fa6c4'>// vote weight</span>\n" +
+          "    c = M<sub>i</sub>(X)                             <span style='color:#8fa6c4'>// predicted class of X</span>\n" +
+          "    vote[c] = vote[c] + w<sub>i</sub>\n" +
+          "Endfor\n" +
+          "Return the class c with the largest vote[c]\n\n" +
+          "<span style='color:#f0b37e'>error = 0    -> w is very large (perfect model dominates)</span>\n" +
+          "<span style='color:#f0b37e'>error = 0.5  -> w = 0 (a coin flip gets no say)</span>\n" +
+          "<span style='color:#f0b37e'>1/2 log(...) is also accepted — same ranking by error</span>" +
+          "</pre>";
+      },
+      q: "Given the 2024 Q2 training phase, what vote weight should model M_i carry when classifying a new tuple?",
+      options: [
+        "log( (1 − error(M_i)) / error(M_i) )",
+        "error(M_i) / (1 − error(M_i))",
+        "1 / k, so every model votes equally",
+        "error(M_i) / 0.5"
+      ],
+      answer: 0,
+      why: "The vote weight is log((1−ε)/ε) — equivalently 2α. Option 2 is the weight-update factor used during training, which is its inverse; reusing it as the vote weight is the standard error. Option 3 ignores that a stump that was right 95% of the time must outweigh one that was right 55% of the time."
+    },
+{
       title: "Optional deep dive: where α = ½ ln((1−ε)/ε) comes from",
       body: String.raw`<p>The formula looks arbitrary until you see it is simply the weight that does the most damage to the loss. Here is the whole derivation — three lines of calculus that turn a memorised rule into something you can defend.</p>
         <div class="proof">
