@@ -103,13 +103,7 @@ window.COURSES.push({
     },
     {
       title: "Bagging: sample, grow in parallel, average",
-      body: "<p><b>The problem.</b> One deep tree memorises the noise in the 200 rows it saw, so it wobbles on new rows. You cannot collect more data — so you make different <i>versions</i> of the data you have.</p>" +
-        "<p><b>Why a different version helps.</b> A second tree trained on slightly different rows memorises <i>different</i> noise. Average many such trees and the memorised noise — different in every tree — cancels, while the real signal — present in every tree — survives.</p>" +
-        "<p><b>How you make a version.</b> Draw n rows <i>with replacement</i> from your n rows. Some rows land twice, some never. That is one bootstrap sample; repeat B times.</p>" +
-        "<p><b>Where 63 / 37 comes from.</b> One row misses a single draw with probability 1 − 1/n, so it misses all n draws with probability (1 − 1/n)<sup>n</sup> ≈ 1/e = 0.368. So <b>37% of rows are absent from each sample</b> and 63% appear at least once. Those absent rows are a free test set — the out-of-bag error.</p>" +
-        "<p><b>Why averaging shrinks the wobble.</b> Each tree's error is a different draw with variance 0.40. Averaging B <i>independent</i> errors gives variance 0.40/B — ten trees → 0.04 — so the wobble's standard deviation falls by √B ≈ 3.2×, not 10×. Real trees share most of their rows, so their errors are correlated and the true figure is ρ·0.40 + (1−ρ)·0.40/B. Lowering ρ is exactly why a random forest also randomises the features at each split.</p>" +
-        "<p><b>What it cannot do.</b> Bias passes straight through: average 200 stumps and you still have a stump. Bagging buys variance reduction and nothing else.</p>" +
-        "<p><em>Hook: answers that are wrong in different directions average to right; answers wrong in the same direction stay wrong.</em></p>",
+      body: "<p><b>The problem:</b> one deep tree memorises its 200 rows, then wobbles on new ones. You cannot get more data — so you make <i>versions</i> of it.</p><p><b>A version</b> = draw n rows with replacement. Each row misses all n draws with probability (1−1/n)ⁿ ≈ 1/e, so <b>37% never appear</b> and 63% appear at least once.</p><p><b>Grow B trees in parallel</b> (they never see each other), then average or majority-vote.</p><p><b>Why it works:</b> each tree memorises <i>different</i> noise, so the noise cancels while the signal — present in all of them — survives. Variance 0.40 → 0.40/B if the trees were independent, so the wobble falls by √B. Real trees share rows, so the honest form is ρ·0.40 + (1−ρ)·0.40/B — which is exactly why a random forest also randomises features.</p><p><em>Trap: bias passes straight through. Average 200 stumps and you still have a stump.</em></p>",
       sliders: [ {key:"trees", label:"number of trees B", min:1, max:40, step:1, value:5} ],
       draw: function(v){
         var B = Math.round(v.trees);
@@ -174,18 +168,7 @@ window.COURSES.push({
     },
     {
       title: "AdaBoost, one round at a time",
-      body: String.raw`<p><b>The idea in one sentence.</b> Train a weak learner, see which training points it gets wrong, make those points <i>louder</i>, train the next one, repeat — then let the accurate learners vote with more say.</p>
-        <p>Four lines, and each has a reason:</p>
-        <ol style='margin:4px 0 0 10px;padding:0;font-size:11.5px;line-height:1.55'>
-          <li><b>Weighted error</b> <span class="tex" data-tex="\varepsilon=\dfrac{\sum_{i\,\text{wrong}} w_i}{\sum_i w_i}"></span>
-            — <i>why weighted:</i> a point carries the memory of every earlier learner that missed it, so ε is the share of <b>shouting</b> points missed, not the share of points.</li>
-          <li><b>Say</b> <span class="tex" data-tex="\alpha=\tfrac{1}{2}\ln\dfrac{1-\varepsilon}{\varepsilon}"></span>
-            — <i>why this:</i> it is exactly the weight that minimises exponential loss (derived in the next step), and it behaves right at the limits: <span class="tex" data-tex="\varepsilon\to0\Rightarrow\alpha\to\infty"></span>, <span class="tex" data-tex="\varepsilon=0.5\Rightarrow\alpha=0"></span> useless, <span class="tex" data-tex="\varepsilon>0.5\Rightarrow\alpha<0"></span> worse than chance.</li>
-          <li><b>Reweight</b> correct <span class="tex" data-tex="\times e^{-\alpha}"></span> quieter, missed <span class="tex" data-tex="\times e^{+\alpha}"></span> louder — <i>why:</i> to force the next learner onto exactly what failed.</li>
-          <li><b>Renormalise</b> so weights sum to 1 — <i>why:</i> otherwise ε stops being a fraction of the total.</li>
-        </ol>
-        <p style='margin-top:6px'><b>A clean worked round.</b> Five points, each starting at 0.2. The stump misses one, so ε = 0.2 ÷ 1.0 = <b>0.20</b> and α = ½ ln(0.8/0.2) = ½ ln 4 = <b>0.693</b>. The four correct become 0.2 × e<sup>−0.693</sup> = 0.2 × 0.5 = <b>0.10</b>; the missed one becomes 0.2 × e<sup>+0.693</sup> = 0.2 × 2 = <b>0.40</b>. Total 4(0.10) + 0.40 = 0.80, so after renormalising: correct <b>0.125</b>, missed <b>0.50</b> — the missed point now holds half the total weight, 2.5× its original share.</p>
-        <p><em>The panel beside you runs this for real on six points of equal weight: press <b>Next round</b> and read the ε, α and new weights it reports — that is the four lines executing, not an animation. Whatever ε the best stump achieves, the same three formulas give α and the new weights.</em></p>`,
+      body: "<p><b>The idea:</b> weak learners, one at a time. After each one, turn up the volume on the points it got wrong so the next one is forced onto them. Then everyone votes, the accurate learners having more say.</p><div style='background:#f8fafc;border:1px solid #e8eef6;border-radius:8px;padding:8px 10px;margin:7px 0;font-size:11.5px;line-height:1.75'><b>Worked round</b> — 4 points, labels + − + −, every weight 0.25.<br>Stump at 1.5 misses only point 3 → <b>ε = 0.25</b> → <b>α = ½ ln(0.75/0.25) = 0.549</b><br>correct ×e<sup>−0.549</sup> = ×0.577 → <b>0.167</b> · missed ×e<sup>+0.549</sup> = ×1.732 → <b>0.500</b><br><i>Point 3 now holds half the total weight — the next stump is dragged there.</i></div><p><b>Vote:</b> F(x) = Σ α·h(x). Take the sign. A right stump earns a big α; a coin-flip stump earns α = 0 and gets no vote at all.</p><p><em>Trap: ε ≥ 0.5 means worse than guessing — flip the stump, or abort the round.</em></p><p><em>The panel beside you runs a six-point version: press Next round and read the ε, α and weights it reports.</em></p>",
       init: function(){
         return {
           w: [1/6, 1/6, 1/6, 1/6, 1/6, 1/6],
@@ -284,7 +267,7 @@ window.COURSES.push({
       why: "α = ½ ln((1−ε)/ε) = ½ ln(0.8/0.2) = ½ ln 4 = ½ × 1.386 = 0.693. Option 2 forgets the ½, option 3 halves it twice, option 4 is ½ × 0.2/0.8."
     },
         {
-      title: "Where does α = ½ ln((1−ε)/ε) come from?",
+      title: "Optional deep dive: where α = ½ ln((1−ε)/ε) comes from",
       body: String.raw`<p>The formula looks arbitrary until you see it is simply the weight that does the most damage to the loss. Here is the whole derivation — three lines of calculus that turn a memorised rule into something you can defend.</p>
         <div class="proof">
           <div class="pf-step"><span class="pf-n">1</span><div>
