@@ -571,6 +571,7 @@ const PP_IMAGES = {"pp25-q2": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAA
 <script src="courses/icl-2-cot.js"></script>
 <script src="courses/trees-1-split.js"></script>
 <script src="courses/trees-2-prune.js"></script>
+<script src="courses/apriori-1-trace.js"></script>
 <script src="courses/cases-1-retail.js"></script>
 <script src="courses/cases-2-trees.js"></script>
 <script src="courses/cases-3-finance.js"></script>
@@ -710,6 +711,14 @@ const TOPICS = [
     {id:"i2",t:"mcq",q:"Chain-of-thought prompting asks the model to:",o:["answer immediately","write intermediate reasoning steps before the answer","retrieve documents","fine-tune on the question"],a:1,hint:"Show the work.",hintex:String.raw`x\rightarrow r_1\rightarrow\cdots\rightarrow r_n\rightarrow y`,why:"CoT elicits a reasoning chain, which improves multi-step tasks."},
     {id:"i3",t:"mcq",q:"Self-consistency improves CoT by:",o:["sampling multiple reasoning paths and taking a majority vote","using a lower temperature only","removing all demonstrations","fine-tuning on the test set"],a:0,hint:"Sample, then vote.",hintex:String.raw`\mathrm{arg\,max}_y\sum_{j}\mathbf{1}[y_j=y]`,why:"Different sampled chains are aggregated by majority answer, reducing variance."},
     {id:"i4",t:"mcq",q:"Which is a real limitation of CoT?",o:["It always improves accuracy","The written reasoning may not reflect the actual computation","It eliminates hallucinations","It removes the context window limit"],a:1,hint:"Faithfulness.",why:"CoT text can be plausible but unfaithful; it can also propagate an early error."}
+  ]
+},
+{
+  id:"apriori", name:"Association Rules (Apriori)", tag:"P1", marks:"15\u201325", color:"p2", prio:10,
+  blurb:"Frequent itemsets, the Apriori principle, the C_k/L_k trace, support-confidence-lift.",
+  l:[
+    {h:"The two numbers", b:String.raw`<ul><li><b>Support</b> of a set = (transactions containing every item in it) / N — how common it is. Keep sets with support &ge; min_sup.</li><li><b>Confidence</b> of X &rarr; Y = support(X&cup;Y) / support(X). <b>Lift</b> = confidence / support(Y); lift 1 means independent.</li></ul>`},
+    {h:"The algorithm", b:String.raw`<ul><li><b>Apriori principle:</b> if a set is frequent every subset is frequent, so if a set is infrequent every superset is infrequent. That is what makes pruning legal.</li><li>Trace: C<sub>k</sub> built from L<sub>k-1</sub> &rarr; count each candidate &rarr; L<sub>k</sub> = those &ge; min_sup &rarr; stop when L<sub>k</sub> is empty.</li><li>Then generate rules from each frequent set and keep those with confidence &ge; min_conf.</li></ul>`}
   ]
 },
 {
