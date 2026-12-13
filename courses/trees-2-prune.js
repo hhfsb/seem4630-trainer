@@ -29,7 +29,7 @@ window.COURSES.push({
   steps: [
     {
       title: "The tree that memorised 300 flats",
-      body: "<p><b>Situation:</b> 300 past flats, 9 attributes, predict <em>sold within 30 days</em>. J48 grown to depth 12 labels <b>299 of 300</b> training rows right, but on 60 new flats it gets <b>30 right (50%)</b>. Two of those training rows were data-entry typos; the tree learned them anyway.</p><p>Drag <b>max depth</b> and read the two curves: train accuracy climbs to <b>99.6%</b> at depth 10, while test accuracy peaks at <b>80%</b> at depth 4 and then sinks 30 points to <b>50%</b>. Same U-shape as the general overfitting lesson, with depth as the knob.</p><p><em>Hook: past depth 4 every extra split buys one training row and pays for it twice in new towns.</em></p>",
+      body: "<p>300 flats, 9 attributes. Depth-12 J48 scores <b>299/300 on training but 30/60 = 50% on new flats</b> — two of those rows were typos.</p><p>Drag depth: train climbs to <b>99.6%</b>, test peaks at <b>80% (depth 4)</b> then sinks 30 points.</p><p><em>Past depth 4, each split buys one training row and costs you twice in new towns.</em></p>",
       sliders: [ {key:"depth", label:"max depth", min:1, max:10, step:1, value:4} ],
       draw: function(v){
         var X = function(d){ return 38 + (d - 1) / 9 * 210; };
@@ -114,7 +114,7 @@ window.COURSES.push({
     },
     {
       title: "The repair: cut branches, pre or post",
-      body: "<p><b>Where you are:</b> that depth-12 tree got 299/300 training flats but only 50% on new ones. The repair is to delete branches that earn less accuracy than they cost.</p><p><b>Pre-pruning — stop growing.</b> Before fitting you set a limit: max depth 4, or “every leaf keeps at least 20 rows” (J48's <code>-M 20</code>). One fit, cheap; but you must guess the limit, and a split that only pays off two levels down is lost.</p><p><b>Post-pruning — grow then cut.</b> Grow the full 5-leaf tree, then repeatedly replace a subtree by one leaf. Score each candidate subtree by <code>R<sub>α</sub> = R + α·|T|</code>: R = training error, |T| = number of leaves. Keep the smallest score. α = 0 keeps everything; bigger α buys fewer leaves.</p><p><em>Hook: pre-pruning never plants the branch; post-pruning plants it and bills you per leaf.</em></p>",
+      body: "<p>That tree memorised two typos. Two ways to cut:</p><ul style='margin:4px 0 0 16px;padding:0;font-size:11.5px;line-height:1.6'><li><b>Pre</b> — stop early: max depth 4, or J48 <code>-M 20</code>. One fit, cheap. You must guess, and a split that only pays off two levels down is lost.</li><li><b>Post</b> — grow fully, then replace subtrees by leaves. Score <b>R<sub>α</sub> = R + α·|T|</b> and keep the cheapest.</li></ul><p><em>α = 0 keeps everything; bigger α → fewer leaves. Pre never plants the branch, post plants it and bills you per leaf.</em></p>",
       sliders: [ {key:"alpha", label:"penalty α", min:0, max:0.12, step:0.005, value:0.04} ],
       draw: function(v){
         var w = tBestTree(v.alpha), n = w.n;
@@ -186,7 +186,7 @@ window.COURSES.push({
     },
     {
       title: "Four fixes before you fit",
-      body: "<p><b>Situation:</b> in the 300-flat table, income has <b>12 blank cells</b>, one penthouse at <b>1,000k</b> while everyone else sits in 20–100k, and two rows typed 34.2 / 34.8 for the same flat. Each fault breaks the tree a different way.</p><p><b>Missing (12 rows)</b> — fill with the column mean <b>60</b> (or the mode of a nominal column), or let J48 send the row down both branches weighted by each side's share, e.g. 3/4 and 1/4.</p><p><b>Noise</b> — bin the value into [30,40) so a typo cannot become its own branch.</p><p><b>Scale</b> — min-max: (80−20)/(100−20) = <b>0.75</b>; z-score: (80−60)/20 = <b>+1.00</b>. Two rulers, one flat; the slider walks it along both.</p><p><b>Discretise</b> — 5 equal bins; 80 falls in bin 4 = [68,84).</p><p><em>Hook: min-max measures from the two extremes, z measures in standard deviations.</em></p>",
+      body: "<p>The 300-flat table has four faults:</p><ul style='margin:4px 0 0 16px;padding:0;font-size:11.5px;line-height:1.6'><li><b>12 blanks</b> → fill with the column mean <b>60</b>, or let J48 send the row down both branches (3/4 and 1/4).</li><li><b>Noise</b> (a typo) → bin into [30,40) so it cannot become its own branch.</li><li><b>Scale</b> → min-max (80−20)/(100−20) = <b>0.75</b>; z = (80−60)/20 = <b>+1.00</b>.</li><li><b>Discretise</b> → 5 bins; 80 lands in bin 4 = [68,84).</li></ul>",
       sliders: [ {key:"x", label:"income x (thousand)", min:20, max:100, step:1, value:80} ],
       draw: function(v){
         var min = 20, max = 100, mean = 60, sd = 20;
@@ -245,7 +245,7 @@ window.COURSES.push({
     },
     {
       title: "Weka: what you click, what you read",
-      body: "<p><b>Situation:</b> 300 flats in <code>flats.arff</code>; you need one number an examiner will accept.</p><p><b>1. Open.</b> Explorer → Open file → <code>flats.arff</code>. The header is <code>@relation flats</code>, then <code>@attribute income numeric</code> and <code>@attribute sold {yes,no}</code>; after <code>@data</code>, 300 comma-separated rows.</p><p><b>2. Preprocess.</b> Choose → <code>unsupervised.attribute.Normalize</code> → Apply. Unsupervised = reads values only. Supervised filters (<code>SMOTE</code>, <code>AddClassification</code>) also read the class column, so they can leak the answer.</p><p><b>3. Classify.</b> Choose → <code>trees.J48</code>. Test options: <em>Percentage split 66%</em> (198 train / 102 test) or <em>Cross-validation, 10 folds</em>. Start.</p><p><b>4. Read off.</b> “Correctly Classified Instances 71 (69.6%)” plus the confusion matrix (41/19 and 12/30). The 10-fold CV line then reads 68.4% — quote that one, because every row was tested exactly once.</p><p><em>Hook: filters clean the table, the classifier predicts, test options decide who is graded.</em></p>",
+      body: "<p><b>1 Open</b> — Explorer → flats.arff (300 rows; <code>income numeric</code>, <code>sold {yes,no}</code>).</p><p><b>2 Preprocess</b> → unsupervised.attribute.Normalize → Apply. Supervised filters (SMOTE) read the class column, so they can leak the answer.</p><p><b>3 Classify</b> → trees.J48 · Percentage split 66% = <b>198 train / 102 test</b>.</p><p><b>4 Read off</b> — “Correctly Classified 71 (69.6%)”. The 10-fold line reads <b>68.4%</b> — quote that one, every row was tested once.</p>",
       sliders: [ {key:"split", label:"test set %", min:10, max:50, step:5, value:30} ],
       draw: function(v){
         var pct = v.split, te = Math.round(pct), tr = 100 - te;

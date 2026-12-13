@@ -37,14 +37,7 @@
       /* ---------------- 1. entropy ---------------- */
       {
         title: "How mixed is this box?",
-        body: "<p><b>Situation:</b> a box of 10 loan applications — 7 repaid, 3 defaulted. Before splitting it, the tree needs one number for <em>how mixed is this box?</em>, so it can later check whether a split helped.</p>" +
-          "<p>Entropy is that number: <code>H = −Σ p log₂ p</code>, with p the share of each class.</p>" +
-          "<ul style='margin:6px 0 0 16px;padding:0;font-size:11.5px;line-height:1.5'>" +
-          "<li style='margin-bottom:4px'><b>Pure box</b> (10 repaid, 0 defaulted): H = 0 — nothing left to separate.</li>" +
-          "<li><b>Even box</b> (5 and 5): H = −0.5(−1) − 0.5(−1) = <b>1.000</b> bit — the maximum.</li></ul>" +
-          "<p style='margin-top:6px'>The 7/3 box: H = −0.7 log₂0.7 − 0.3 log₂0.3 = 0.7(0.515) + 0.3(1.737) = 0.360 + 0.521 = <b>0.881</b>. Drag p and the marker slides down the curve to 0 at both ends.</p>" +
-          "<p><em>Hook: entropy = the bits of yes/no questions still needed to sort the box.</em></p>" +
-          "<p>Exam phrasing: “before the split, H(S) = 0.881” — quote the number, not just the formula.</p>",
+        body: "<p>A box of 10 loans: <b>7 repaid, 3 defaulted</b>. How mixed is it?</p><p style='font-size:15px;margin:6px 0'><b>H = −Σ p log₂ p</b></p><p>Pure box → <b>H = 0</b>. Even 5/5 → <b>H = 1.000</b> (the max). This box → <b>H = 0.881</b>.</p><p><em>Trap: quote the number in the exam, not the formula.</em></p>",
         sliders: [ {key:"p", label:"share repaid p (box of 10)", min:0, max:1, step:0.01, value:0.7} ],
         draw: function(v){
           var p = v.p;
@@ -124,13 +117,7 @@
       /* ---------------- 2. information gain ---------------- */
       {
         title: "Did the split make it purer?",
-        body: "<p><b>Situation:</b> the 4-good / 4-bad box scores H = 1.000 — as mixed as possible. You split it on a question (“income over 50k?”) and get two smaller boxes. Did they get purer, and was that worth a split? <b>Information gain</b> answers in bits.</p>" +
-          "<p>Do it in this order: (1) parent H = 1.000; (2) each child's H; (3) weight each child by <em>its share of rows</em>; (4) subtract. The slider sends k of the 4 positives to the left child.</p>" +
-          "<ul style='margin:6px 0 0 16px;padding:0;font-size:11.5px;line-height:1.5'>" +
-          "<li style='margin-bottom:4px'><b>k = 4</b> → left 4/0, right 0/4, both pure (H = 0): Gain = 1.000 − (0.5×0 + 0.5×0) = <b>1.000</b>.</li>" +
-          "<li style='margin-bottom:4px'><b>k = 1</b> → left 3/1, right 1/3, H = 0.811 each: Gain = 1.000 − (0.5×0.811 + 0.5×0.811) = <b>0.189</b>.</li>" +
-          "<li><b>k = 2</b> → both children 2/2, still H = 1.000: Gain = 1.000 − 1.000 = <b>0.000</b> — the split taught nothing.</li></ul>" +
-          "<p style='margin-top:6px'><em>Hook: gain = parent impurity − row-weighted impurity of the children. Always weight a child by its share of rows.</em></p>",
+        body: "<p>Parent 4 good / 4 bad → <b>H = 1.000</b>. Split it, then:</p><p style='font-size:14px;margin:6px 0'><b>Gain = parent H − Σ (child share × child H)</b></p><ul style='margin:4px 0 0 16px;padding:0;font-size:11.5px;line-height:1.6'><li>k=4 → both children pure → <b>Gain 1.000</b></li><li>k=1 → H 0.811 each → <b>0.189</b></li><li>k=2 → still 2/2 each → <b>0.000</b>, the split taught nothing</li></ul><p><em>Trap: always weight a child by its share of rows.</em></p>",
         sliders: [ {key:"k", label:"positives sent left (of 4)", min:0, max:4, step:1, value:1} ],
         draw: function(v){
           var k = Math.round(v.k);
@@ -185,11 +172,7 @@
       /* ---------------- 3. Gini ---------------- */
       {
         title: "Gini: the same question, no log",
-        body: "<p><b>Situation:</b> CART is about to try hundreds of candidate splits, and every log₂ in the entropy formula costs time. It needs the same “how mixed is this box?” number from plain arithmetic.</p>" +
-          "<p>Recipe: square each class share, add the squares, subtract that sum from 1 — <code>Gini = 1 − Σ p<sub>k</sub>²</code>, the chance two random rows in the box disagree. Pure box: 1 − 1² = <b>0</b>. Even 2-class box: 1 − 0.25 − 0.25 = <b>0.500</b>.</p>" +
-          "<p>Three-class worked case — 4 A's, 4 B's, 4 C's, so each share is 1/3: Gini = 1 − (0.333² + 0.333² + 0.333²) = 1 − (0.111 + 0.111 + 0.111) = 1 − 0.333 = <b>0.667</b>. The same box's entropy is 3 × 0.333 × log₂3 = <b>1.585</b> bit.</p>" +
-          "<p><b>Gini vs entropy:</b> both are 0 when pure and largest when balanced (Gini caps at 1 − 1/c = 0.667 here, entropy at log₂c = 1.585), so they normally rank splits the same way. Gini is pure arithmetic and leans towards isolating the biggest class; the log makes entropy punish a very mixed child harder.</p>" +
-          "<p><em>Hook: Gini = “chance a random pair disagrees”; entropy = “bits still needed”.</em></p>",
+        body: "<p>Same question, no log — CART tries hundreds of splits, so it uses plain arithmetic.</p><p style='font-size:15px;margin:6px 0'><b>Gini = 1 − Σ p²</b> = chance two random rows disagree</p><p>Pure → <b>0</b>. Even 2-class → <b>0.500</b>. Three classes, 1/3 each → 1 − 3(0.111) = <b>0.667</b> (that box's entropy = 1.585).</p><p><em>Both rank splits the same way — Gini is just faster.</em></p>",
         sliders: [ {key:"c3", label:"rows of class C (A = B = 4)", min:0, max:8, step:1, value:4} ],
         draw: function(v){
           var c3 = Math.round(v.c3);
@@ -237,11 +220,7 @@
       /* ---------------- 4. gain ratio ---------------- */
       {
         title: "Gain ratio: stop rewarding many branches",
-        body: "<p><b>Situation:</b> two candidates for the root split — “own home?” (2 values) and “customer ID” (16 values). On a 16-row box the ID shatters it into 16 single-row children, every one pure, so plain Gain = <b>1.000</b> and ID wins. It is useless on new rows: Gain never notices how many branches it created.</p>" +
-          "<p>What C4.5 literally does: (1) compute the gain as usual; (2) compute how evenly the split shards the rows, <code>SplitInfo = −Σ (|S_v|/|S|) log₂(|S_v|/|S|)</code>; (3) divide — <code>GainRatio = Gain / SplitInfo</code>.</p>" +
-          "<p>Substitute into that: 16 equal branches give SplitInfo = 16 × (1/16 × log₂16) = 16 × 0.250 = <b>4.000</b>, so GainRatio = 1.000 ÷ 4.000 = <b>0.250</b>. Two equal branches give SplitInfo = 2 × (0.5 × 1.000) = 1.000 and ratio = <b>1.000</b> — same gain, four times the score.</p>" +
-          "<p>Drag the slider (k = 2, 4, 8, 16 equal pure children) and watch Gain pinned at 1.000 while the ratio falls.</p>" +
-          "<p><em>Hook: gain ratio = gain per branch created.</em> Exam naming: <b>ID3 → gain · C4.5 → gain ratio · CART → Gini</b>.</p>",
+        body: "<p>Two candidates: “own home?” (2 branches) vs “customer ID” (16). The ID shatters 16 rows into 16 pure children → plain Gain <b>1.000</b>, so ID wins. Useless on new rows.</p><p style='font-size:13px;margin:6px 0'><b>GainRatio = Gain ÷ SplitInfo</b> &nbsp;·&nbsp; SplitInfo = −Σ (|Sᵥ|/|S|) log₂(|Sᵥ|/|S|)</p><p>16 branches → SplitInfo 16 × 0.250 = <b>4.000</b> → ratio <b>0.250</b><br>2 branches → ratio <b>1.000</b></p><p><em>ID3 → gain · C4.5 → gain ratio · CART → Gini.</em></p>",
         sliders: [ {key:"t", label:"branch count exponent t (k = 2ᵗ)", min:1, max:4, step:1, value:1} ],
         draw: function(v){
           var t = Math.round(v.t);
