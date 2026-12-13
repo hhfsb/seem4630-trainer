@@ -219,59 +219,57 @@
 
       /* ---------------- 4. gain ratio ---------------- */
       {
-        title: "Gain ratio: stop rewarding many branches",
-        body: "<p>Two candidates: “own home?” (2 branches) vs “customer ID” (16). The ID shatters 16 rows into 16 pure children → plain Gain <b>1.000</b>, so ID wins. Useless on new rows.</p><p style='font-size:13px;margin:6px 0'><b>GainRatio = Gain ÷ SplitInfo</b> &nbsp;·&nbsp; SplitInfo = −Σ (|Sᵥ|/|S|) log₂(|Sᵥ|/|S|)</p><p>16 branches → SplitInfo 16 × 0.250 = <b>4.000</b> → ratio <b>0.250</b><br>2 branches → ratio <b>1.000</b></p><p><em>ID3 → gain · C4.5 → gain ratio · CART → Gini.</em></p>",
-        sliders: [ {key:"t", label:"branch count exponent t (k = 2ᵗ)", min:1, max:4, step:1, value:1} ],
-        draw: function(v){
-          var t = Math.round(v.t);
-          if(t < 1){ t = 1; }
-          if(t > 4){ t = 4; }
-          var k = Math.pow(2, t);
-          var size = 16 / k;
-          var gain = 1.0, si = t, ratio = gain / si;
-          var C = 320 / k;
-          var chips = "", i;
-          for(i = 0; i < k; i++){
-            var cx = 40 + i * C;
-            var fill = (i < k / 2) ? "#0f766e" : "#94a3b8";
-            chips += '<rect x="' + (cx + 1).toFixed(1) + '" y="32" width="' + (C - 2).toFixed(1) + '" height="22" rx="3" fill="' + fill + '"/>';
-            if(C >= 34){
-              chips += '<text x="' + (cx + 4).toFixed(1) + '" y="47" font-size="8.5" fill="#ffffff">' + size + (i < k / 2 ? " good" : " bad") + '</text>';
-            }
-          }
-          return '<svg viewBox="0 0 400 240">' +
-            '<rect x="0" y="0" width="400" height="240" fill="#f8fafc"/>' +
-            '<text x="40" y="22" font-size="10.5" fill="#334155">“customer ID” on 16 rows → k = ' + k + ' pure children of ' + size + (size === 1 ? ' row' : ' rows') + '</text>' +
-            chips +
-            '<text x="16" y="82" font-size="10" fill="#334155">Gain</text>' +
-            meter(96, 70, 200, 14, gain, "#0f766e") +
-            '<text x="302" y="81" font-size="10.5" fill="#0f766e">' + f3(gain) + '</text>' +
-            '<text x="16" y="112" font-size="10" fill="#334155">SplitInfo</text>' +
-            meter(96, 100, 200, 14, si / 4, "#b45309") +
-            '<text x="302" y="111" font-size="10.5" fill="#b45309">' + f3(si) + '</text>' +
-            '<text x="16" y="142" font-size="10" fill="#334155">GainRatio</text>' +
-            meter(96, 130, 200, 14, ratio, "#7c3aed") +
-            '<text x="302" y="141" font-size="10.5" fill="#7c3aed">' + f3(ratio) + '</text>' +
-            '<text x="16" y="168" font-size="10" fill="#334155">SplitInfo = ' + k + ' × (1/' + k + ' × ' + si.toFixed(3) + ') = ' + f3(si) + '</text>' +
-            '<text x="16" y="188" font-size="10" fill="#334155">GainRatio = 1.000 ÷ ' + f3(si) + ' = ' + f3(ratio) + '</text>' +
-            '<text x="16" y="210" font-size="9.5" fill="#64748b">Gain is blind to branch count — it reads 1.000 for all four settings.</text>' +
-            '<text x="16" y="228" font-size="9.5" fill="#64748b">ID3 → gain · C4.5 → gain ratio · CART → Gini.</text>' +
-            '</svg>';
-        },
-        note: function(v){
-          var t = Math.round(v.t), k = Math.pow(2, t);
-          return "k = " + k + " → SplitInfo = " + k + " × (1/" + k + " × " + t.toFixed(3) + ") = " + t.toFixed(3) +
-                 " · <b>GainRatio = 1.000 ÷ " + t.toFixed(3) + " = " + f3(1 / t) + "</b>" +
-                 " · the same 1.000 gain, divided by the number of branches it needed.";
-        },
-        q: "On the same 16 rows, “own home?” scores Gain 1.000 with SplitInfo 1.000, and “customer ID” scores Gain 1.000 with SplitInfo 4.000. Which algorithm rejects the ID, and why?",
-        options: ["C4.5 — its gain ratio is 0.250 against 1.000",
-                 "ID3 — its gain ratio is 0.250 against 1.000",
-                 "CART — Gini is 0 for the ID attribute",
-                 "All three keep the ID, because its gain is 1.000"],
-        answer: 0,
-        why: "C4.5 divides the gain by SplitInfo: 1.000/4.000 = 0.250 for ID against 1.000/1.000 = 1.000 for home ownership, so the 2-value attribute wins. ID3 would keep the ID (plain gain ties at 1.000, and it breaks ties towards more values); CART uses Gini, which is 0 for that split on the children but still prefers binary splits."
-      }
+      title: "Gain ratio: stop rewarding many branches",
+      body: "<p><b>The problem.</b> Two candidates on 16 rows: <b>own home?</b> (2 branches) and <b>customer ID</b> (16 branches). The ID makes 16 children of one row each, so every child is pure and Gain = <b>1.000</b> — the highest possible score. Gain never asks how many branches it took.</p>"
+        + "<p><b>The fix.</b> Charge rent per branch. <b>SplitInfo</b> is the entropy of the branch <i>sizes</i> — how much information the split spends just saying which branch a row went to. With k equal branches it is exactly log2 k: k=2 → 1, k=4 → 2, k=16 → 4.</p>"
+        + "<p style='font-size:14px;margin:7px 0;background:#f0fdfa;border:1px solid #99e6d8;border-radius:8px;padding:7px 10px'><b>GainRatio = Gain ÷ SplitInfo</b></p>"
+        + "<p>k=2 → 1.000 ÷ 1 = <b>1.000</b> · k=4 → <b>0.500</b> · k=8 → <b>0.333</b> · k=16 → 1.000 ÷ 4 = <b>0.250</b>. So the ID scores 0.250 and loses to own home at 1.000 — which is the whole point.</p>"
+        + "<p><em>ID3 → gain · C4.5 → gain ratio · CART → Gini. Drag k and watch only the ratio move.</em></p>",
+      sliders: [{ key: "t", label: "branches k = 2^t", min: 1, max: 4, step: 1, value: 3 }],
+      draw: function (v) {
+        var t = Math.round(v.t);
+        if (t < 1) t = 1;
+        if (t > 4) t = 4;
+        var s = '<svg viewBox="0 0 400 240"><rect width="400" height="240" fill="#f8fafc"/>';
+        s += '<text x="16" y="18" font-size="10" fill="#334155">16 rows (8 good, 8 bad) split into k equal, pure children</text>';
+        s += '<text x="62" y="40" font-size="9" fill="#64748b">k</text>';
+        s += '<text x="140" y="40" font-size="9" fill="#64748b">Gain</text>';
+        s += '<text x="224" y="40" font-size="9" fill="#64748b">SplitInfo</text>';
+        s += '<text x="316" y="40" font-size="9" fill="#64748b">Ratio</text>';
+        for (var i = 1; i <= 4; i++) {
+          var k = Math.pow(2, i), si = i, r = 1 / si;
+          var y = 40 + i * 30;
+          var on = (i === t);
+          if (on) s += '<rect x="52" y="' + (y - 17) + '" width="332" height="25" rx="5" fill="#e6f7f2"/>';
+          s += '<text x="62" y="' + y + '" font-size="11" font-weight="' + (on ? 700 : 400) + '" fill="' + (on ? "#0f5d57" : "#475467") + '">' + k + '</text>';
+          s += '<text x="140" y="' + y + '" font-size="11" fill="#0f766e">1.000</text>';
+          s += '<text x="224" y="' + y + '" font-size="11" fill="#b45309">' + si.toFixed(3) + '</text>';
+          s += '<text x="316" y="' + y + '" font-size="11" font-weight="' + (on ? 700 : 400) + '" fill="#7c3aed">' + r.toFixed(3) + '</text>';
+        }
+        s += '<text x="16" y="176" font-size="9" fill="#64748b">SplitInfo = log2 k = ' + t + ' when k = ' + Math.pow(2, t) + '</text>';
+        s += '<text x="16" y="200" font-size="9.5" fill="#334155">Gain stays 1.000 for every k — it is blind to the branch count.</text>';
+        s += '<text x="16" y="222" font-size="9.5" fill="#64748b">C4.5 divides by SplitInfo, so the ID falls to 0.250.</text>';
+        s += '</svg>';
+        return s;
+      },
+      note: function (v) {
+        var t = Math.round(v.t);
+        if (t < 1) t = 1;
+        if (t > 4) t = 4;
+        return "k = " + Math.pow(2, t) + " branches -> SplitInfo = log2 k = " + t
+          + ", so GainRatio = 1.000 / " + t + " = " + (1 / t).toFixed(3)
+          + ". Raise k and only the ratio falls — that is C4.5 refusing to pay for fragmentation.";
+      },
+      q: "On the same 16 rows, “own home?” scores Gain 1.000 with SplitInfo 1.000, while “customer ID” scores Gain 1.000 with SplitInfo 4.000. Which algorithm rejects the ID, and why?",
+      options: [
+        "C4.5 — its gain ratio is 0.250 against 1.000",
+        "ID3 — its gain ratio is 0.250 against 1.000",
+        "CART — Gini is 0 for the ID attribute",
+        "Neither — the gains are equal, so either attribute is fine"
+      ],
+      answer: 0,
+      why: "C4.5 divides gain by SplitInfo: the ID's 4.000 drags 1.000 down to 0.250, while own home keeps 1.000. ID3 uses plain gain and would happily pick the ID, so option 2 has the right number attached to the wrong algorithm. Option 4 is the trap of thinking equal gain means equal value."
+    }
     ]
   });
 })();
