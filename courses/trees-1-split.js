@@ -34,6 +34,51 @@
     order: 1, prio: 8,
     title: "Entropy, information gain and Gini",
     steps: [
+      /* ---------------- 0. what ID3 / C4.5 / CART are ---------------- */
+      {
+        title: "ID3, C4.5, CART: three recipes for one job",
+        body: "<p><b>The job.</b> You have a table — attributes plus a class column — and you want a flowchart learned from it. Which column do you split on first, and where? That single question is the whole subject.</p>"
+          + "<p><b>ID3</b> (Quinlan, 1986) answers it greedily: try every attribute, score each by <b>information gain</b> (how much less mixed the children become), split on the best one, recurse, stop when a node is pure. One step at a time, no backtracking.</p>"
+          + "<p><b>Its flaw:</b> gain keeps rewarding attributes that shatter the data into many small pieces, because small pieces are easy to make pure. A <code>customer ID</code> makes every child pure and wins — uselessly.</p>"
+          + "<p><b>C4.5</b> (Quinlan, 1993 — same author, next version) patches exactly that: same recursion, but it maximises <b>gain ratio</b> = gain ÷ split information, so the ID pays rent for its 16 branches and loses. It also adds continuous attributes, missing values and <b>pruning</b>.</p>"
+          + "<p><b>CART</b> (Breiman, 1984) is a separate statistical line — <b>Gini</b> impurity, <b>binary</b> splits only, and it can predict numbers too.</p>"
+          + "<p><em>In the labs, Weka's <code>trees.J48</code> <b>is</b> C4.5 — J48 is Quinlan's C4.5 v8 in Java. So the pruning and the gain-ratio trap are C4.5 features.</em></p>",
+        draw: function () {
+          var rows = [
+            ["split score", "information gain", "gain ÷ SplitInfo", "Gini impurity"],
+            ["branching", "one per value", "one per value", "binary only"],
+            ["continuous", "no", "thresholds", "thresholds"],
+            ["missing values", "no", "handled", "surrogates"],
+            ["pruning", "none", "error-based", "cost-complexity"],
+            ["weakness", "loves many-valued ID", "costlier to compute", "binary only"]
+          ];
+          var s = '<svg viewBox="0 0 400 240"><rect width="400" height="240" fill="#f8fafc"/>';
+          s += '<text x="8" y="18" font-size="9" fill="#64748b"></text>';
+          s += '<text x="96" y="20" font-size="10" font-weight="700" fill="#0f5d57">ID3</text>';
+          s += '<text x="186" y="20" font-size="10" font-weight="700" fill="#0f5d57">C4.5</text>';
+          s += '<text x="288" y="20" font-size="10" font-weight="700" fill="#0f5d57">CART</text>';
+          rows.forEach(function (r, n) {
+            var y = 40 + n * 32;
+            s += '<text x="8" y="' + y + '" font-size="8.5" fill="#64748b">' + r[0] + '</text>';
+            s += '<text x="96" y="' + y + '" font-size="8.5" fill="#334155">' + r[1] + '</text>';
+            s += '<text x="186" y="' + y + '" font-size="8.5" fill="#334155">' + r[2] + '</text>';
+            s += '<text x="288" y="' + y + '" font-size="8.5" fill="#334155">' + r[3] + '</text>';
+            s += '<line x1="8" y1="' + (y + 12) + '" x2="392" y2="' + (y + 12) + '" stroke="#e8eef6"/>';
+          });
+          s += '<text x="8" y="232" font-size="9" fill="#0f766e">C4.5 = ID3 + the gain-ratio fix + continuous/missing handling + pruning</text>';
+          s += '</svg>';
+          return s;
+        },
+        q: "A table has 500 rows and an ID column with 500 distinct values. Which split score picks it as the root, and why?",
+        options: [
+          "Information gain (ID3) — every child is pure, so the gain is maximal",
+          "Gain ratio (C4.5) — it rewards attributes with many branches",
+          "Gini (CART) — it is highest for pure children, so CART picks it too",
+          "None — every algorithm rejects an ID automatically"
+        ],
+        answer: 0,
+        why: "Plain gain is maximal because 500 one-row children are all pure. Gain ratio is exactly the correction for this, so option 2 states the opposite of what C4.5 does, and option 4 is wrong because ID3 has no such safeguard. CART would also be tempted, but it scores with Gini, not gain."
+      },
       /* ---------------- 1. entropy ---------------- */
       {
         title: "How mixed is this box?",
