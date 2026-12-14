@@ -221,7 +221,7 @@ window.COURSES.push({
       why: "Add words best-first until the running total reaches p: 0.50 < 0.80, then 0.80 ≥ 0.80 → stop, so the nucleus is two words. Rescale by their mass: 0.50/0.80 = 0.625, 0.30/0.80 = 0.375. Option 3 is the trap: it keeps adding until the total strictly exceeds p instead of stopping at ≥ p."
     },
     {
-      title: "Attention, and what it costs",
+      title: "Attention — background only, not examined",
       body: "<p><b>Situation:</b> in <code>The cat sat on the mat</code>, why does <b>sat</b> take its meaning from <b>cat</b> and not from <b>mat</b>?</p><p>What attention literally does at each position:</p><ul><li>Compare that position's <b>query</b> with a <b>key</b> for every visible token — one dot product each, so 6 scores for 6 tokens.</li><li><b>Softmax</b> those 6 scores into weights — the same softmax as step 2, but over tokens instead of over the vocabulary.</li><li>Output a weighted mix of the tokens' <b>values</b>. “sat” ends up mostly “cat”.</li></ul><p>Stack that with a feed-forward layer, residuals and layer norm, repeat for dozens of layers, and the last one feeds the vocabulary softmax from step 1. Three limits to quote:</p><ul><li><b>Context window</b> — a hard cap: in a 4 000-token window the 4 001st token is invisible, not “forgotten”.</li><li><b>Hallucination</b> — training rewards likely text, not true text, so it invents a citation with perfect confidence.</li><li><b>Cost</b> — the score table is L×L: 6 tokens = 36 cells, 4 000 tokens = 16 000 000 cells.</li></ul>",
       sliders: [ {key:"q", label:"which token is the query", min:0, max:5, step:1, value:2} ],
       draw: function (v) {
